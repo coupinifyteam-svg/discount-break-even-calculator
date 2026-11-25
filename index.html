@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare a fixed-dollar coupon and a percent-off coupon. See your savings and the subtotal where both offers break even.">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#f7f4e8">
+  <title>Discount Break-Even Calculator | Coupinify</title>
+  <script defer src="./calculator.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+      --cream: #f7f4e8;
+      --paper: #fffcf6;
+      --ink: #172f25;
+      --subtle: #45594e;
+      --accent: #234b39;
+      --highlight: #d9eabc;
+      --light: #eef3e6;
+      --line: #d9dfcf;
+      --form-line: #98a597;
+      --serif: Georgia, "Times New Roman", serif;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { background: var(--cream); color: var(--ink); margin: 0; line-height: 1.55; }
+    h1, h2, h3, p, dl, dd { margin: 0; }
+    a { color: inherit; }
+    html { scroll-padding-top: 18px; }
+    .wrap { width: min(1056px, calc(100% - 48px)); margin-inline: auto; }
+    .site-header { border-bottom: 1px solid var(--line); }
+    .site-header .wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 76px;
+    }
+    .site-header img { display: block; width: 172px; height: auto; }
+    .jump { font-size: 0.9rem; font-weight: 650; text-underline-offset: 0.22em; }
+    :focus-visible { outline: 3px solid #3c6046; outline-offset: 4px; }
+    .intro { margin-block: clamp(26px, 5vw, 55px) 22px; }
+    h1 {
+      font: 700 clamp(2.55rem, 6vw, 4.9rem)/0.99 var(--serif);
+      letter-spacing: -0.065em;
+      max-width: 15ch;
+      text-wrap: balance;
+    }
+    .intro p { color: var(--subtle); font-size: clamp(1rem, 2.2vw, 1.2rem); margin-top: 14px; max-width: 53ch; }
+    .calculator { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 17px; }
+    .sheet { border: 1px solid var(--line); border-radius: 20px; padding: clamp(17px, 3.2vw, 30px); }
+    .savings-form { background: var(--paper); }
+    h2 { font: 700 clamp(1.4rem, 3vw, 1.8rem)/1.17 var(--serif); letter-spacing: -0.025em; }
+    .fields { display: grid; gap: 14px; margin: 18px 0; }
+    label { display: block; font-weight: 700; font-size: 0.96rem; margin-bottom: 4px; }
+    input {
+      display: block;
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 1px solid var(--form-line);
+      border-radius: 8px;
+      background: #fffefb;
+      color: var(--ink);
+      font: inherit;
+      font-variant-numeric: tabular-nums;
+    }
+    .help { display: block; margin-top: 4px; color: var(--subtle); font-size: 0.83rem; }
+    .check-button {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 14px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--accent);
+      color: var(--paper);
+      font: inherit;
+      font-weight: 750;
+      cursor: pointer;
+    }
+    .check-button:hover { background: #2d5d43; }
+    .results { background: var(--light); }
+    .result-intro { margin-top: 7px; color: var(--subtle); }
+    .offers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 17px; }
+    .offer { min-width: 0; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+    .offer h3 { font-size: 0.91rem; line-height: 1.28; }
+    .saved {
+      display: block;
+      margin-block: 4px;
+      color: var(--accent);
+      font-size: clamp(1.25rem, 3vw, 1.85rem);
+      font-weight: 800;
+      line-height: 1.12;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+    .offer p { color: var(--subtle); font-size: 0.84rem; }
+    .threshold {
+      margin-top: 12px;
+      padding: 14px;
+      background: var(--highlight);
+      border-radius: 12px;
+    }
+    .threshold h3 { font-size: 0.89rem; }
+    .threshold strong { display: block; font-size: clamp(1.25rem, 3vw, 2rem); line-height: 1.2; margin-top: 3px; overflow-wrap: anywhere; }
+    .threshold p { font-size: 0.86rem; margin-top: 4px; }
+    .terms {
+      display: grid;
+      grid-template-columns: minmax(0, 1.7fr) minmax(175px, 0.7fr);
+      align-items: center;
+      gap: 13px 24px;
+      margin-block: 18px 38px;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--paper);
+    }
+    .terms p { font-size: 0.91rem; color: var(--subtle); margin-top: 5px; }
+    .guide { font-weight: 750; text-underline-offset: 0.22em; }
+    @media (max-width: 720px) {
+      .wrap { width: calc(100% - 32px); }
+      .site-header .wrap { min-height: 64px; }
+      .site-header img { width: 137px; }
+      .jump { font-size: 0.8rem; }
+      .calculator, .terms { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 360px) {
+      .offers { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <img src="./coupinify-logo.png" width="430" height="136" alt="Coupinify Coupons &amp; Deals">
+      <a class="jump" href="#calculator">Compare two coupons <span aria-hidden="true">↓</span></a>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <h1>Discount Break-Even Calculator</h1>
+      <p>Compare a fixed-dollar coupon and a percent-off coupon. At a $100 eligible subtotal, a $20 coupon and a 20% coupon each save $20. Enter your own offers to see which saves more.</p>
+    </div>
+    <section class="calculator" id="calculator" aria-label="Compare two discounts">
+      <form class="savings-form sheet" id="savings-form" aria-labelledby="inputs-heading">
+        <h2 id="inputs-heading">Enter your offers</h2>
+        <div class="fields">
+          <div>
+            <label for="subtotal">Eligible subtotal ($)</label>
+            <input id="subtotal" type="number" inputmode="decimal" min="0" max="999999.99" step="0.01" value="100" aria-describedby="subtotal-help" required>
+            <small id="subtotal-help" class="help">Use the items that qualify for both codes.</small>
+          </div>
+          <div>
+            <label for="fixed-discount">Fixed amount off ($)</label>
+            <input id="fixed-discount" type="number" inputmode="decimal" min="0.01" max="999999.99" step="0.01" value="20" required>
+          </div>
+          <div>
+            <label for="percent-discount">Percentage off (%)</label>
+            <input id="percent-discount" type="number" inputmode="decimal" min="0.01" max="100" step="0.01" value="20" required>
+          </div>
+        </div>
+        <button type="submit" class="check-button">Calculate savings</button>
+        <noscript><p class="help">Enable JavaScript to compare your own values. The results show the example above.</p></noscript>
+      </form>
+      <div class="results sheet" aria-labelledby="results-heading" aria-live="polite" aria-atomic="true">
+        <h2 id="results-heading">Both offers save $20.00</h2>
+        <p class="result-intro" id="result-intro">On a $100.00 eligible subtotal.</p>
+        <div class="offers">
+          <div class="offer">
+            <h3>Fixed savings</h3>
+            <strong class="saved" id="fixed-savings">$20.00</strong>
+            <p id="fixed-subtotal">$80.00 after discount</p>
+          </div>
+          <div class="offer">
+            <h3>Percentage savings</h3>
+            <strong class="saved" id="percent-savings">$20.00</strong>
+            <p id="percent-subtotal">$80.00 after discount</p>
+          </div>
+        </div>
+        <div class="threshold">
+          <h3>Break-even subtotal</h3>
+          <strong id="break-even">$100.00</strong>
+          <p id="threshold-note">Below this subtotal, the fixed coupon saves more before rounding. Above it, the percentage coupon saves more.</p>
+        </div>
+      </div>
+    </section>
+    <section class="terms" aria-labelledby="terms-heading">
+      <div>
+        <h2 id="terms-heading">Check the offer terms</h2>
+        <p>This comparison uses one code at a time and the same eligible items. Minimum spend, discount caps, tax, and shipping can change the checkout result.</p>
+      </div>
+      <a class="guide" href="https://coupinify.com/blog/20-dollars-off-vs-20-percent-off">Read the $20 vs. 20% guide <span aria-hidden="true">↗</span></a>
+    </section>
+  </main>
+</body>
+</html>
