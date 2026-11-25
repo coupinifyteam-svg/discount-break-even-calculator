@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Compare a fixed-dollar coupon and a percent-off coupon. See your savings and the subtotal where both offers break even.">
   <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://01a2115f-1bc2-8c5a-0dfb-28ffb3b9e453.share.connect.posit.cloud/">
   <meta name="theme-color" content="#f7f4e8">
   <title>Discount Break-Even Calculator | Coupinify</title>
   <script defer src="./calculator.js"></script>
@@ -120,10 +121,31 @@
     .guide { font-weight: 750; text-underline-offset: 0.22em; }
     @media (max-width: 720px) {
       .wrap { width: calc(100% - 32px); }
-      .site-header .wrap { min-height: 64px; }
+      .site-header .wrap { min-height: 56px; }
       .site-header img { width: 137px; }
       .jump { font-size: 0.8rem; }
+      .intro { margin-block: 20px 14px; }
+      h1 { max-width: none; font-size: clamp(2.1rem, 7.5vw, 3.2rem); }
+      .intro p { margin-top: 10px; }
       .calculator, .terms { grid-template-columns: minmax(0, 1fr); }
+      .calculator { gap: 0; }
+      .savings-form {
+        padding: 14px 16px 9px;
+        border-bottom: 0;
+        border-radius: 20px 20px 0 0;
+      }
+      .fields {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px 10px;
+        margin-block: 12px;
+      }
+      .subtotal-field { grid-column: 1 / -1; }
+      .fields label { font-size: 0.89rem; }
+      .results {
+        padding: 9px 16px 16px;
+        border-top: 0;
+        border-radius: 0 0 20px 20px;
+      }
     }
     @media (max-width: 360px) {
       .offers { grid-template-columns: minmax(0, 1fr); }
@@ -140,23 +162,23 @@
   <main class="wrap">
     <div class="intro">
       <h1>Discount Break-Even Calculator</h1>
-      <p>Compare a fixed-dollar coupon and a percent-off coupon. At a $100 eligible subtotal, a $20 coupon and a 20% coupon each save $20. Enter your own offers to see which saves more.</p>
+      <p>At a $100 eligible subtotal, $20 off and 20% off both save $20. Compare your own offers below.</p>
     </div>
     <section class="calculator" id="calculator" aria-label="Compare two discounts">
       <form class="savings-form sheet" id="savings-form" aria-labelledby="inputs-heading">
         <h2 id="inputs-heading">Enter your offers</h2>
         <div class="fields">
-          <div>
+          <div class="subtotal-field">
             <label for="subtotal">Eligible subtotal ($)</label>
             <input id="subtotal" type="number" inputmode="decimal" min="0" max="999999.99" step="0.01" value="100" aria-describedby="subtotal-help" required>
             <small id="subtotal-help" class="help">Use the items that qualify for both codes.</small>
           </div>
           <div>
-            <label for="fixed-discount">Fixed amount off ($)</label>
+            <label for="fixed-discount">Fixed discount ($)</label>
             <input id="fixed-discount" type="number" inputmode="decimal" min="0.01" max="999999.99" step="0.01" value="20" required>
           </div>
           <div>
-            <label for="percent-discount">Percentage off (%)</label>
+            <label for="percent-discount">Percent off (%)</label>
             <input id="percent-discount" type="number" inputmode="decimal" min="0.01" max="100" step="0.01" value="20" required>
           </div>
         </div>
