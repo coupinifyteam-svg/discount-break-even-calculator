@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Compare a fixed-dollar coupon and a percent-off coupon. See your savings and the subtotal where both offers break even.">
+  <meta name="description" content="Compare a fixed-dollar coupon and a percent-off coupon. See how minimum spends and a discount cap change the winning offer and your total before tax and shipping.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://01a2115f-1bc2-8c5a-0dfb-28ffb3b9e453.share.connect.posit.cloud/">
   <meta name="theme-color" content="#f7f4e8">
   <title>Discount Break-Even Calculator | Coupinify</title>
-  <script defer src="./calculator.js"></script>
+  <script defer src="./calculator.js?v=20261213"></script>
   <style>
     :root {
       color-scheme: light;
@@ -150,6 +150,45 @@
     @media (max-width: 360px) {
       .offers { grid-template-columns: minmax(0, 1fr); }
     }
+  
+    .intro{margin-block:26px 20px}
+    h1{max-width:none;font-size:clamp(2.2rem,5vw,3.65rem);letter-spacing:-.045em}
+    .intro p{max-width:66ch;margin-top:8px;font-size:1rem}
+    .fields,.rules-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+    .subtotal-field,.cap{grid-column:1/-1}
+    .fields>div,.rules-grid>div,input{min-width:0}
+    .fields label,.rules-grid label{font-size:.87rem}
+    .examples{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+    .examples button{border:1px solid var(--form-line);border-radius:30px;background:var(--light);color:var(--accent);font:650 .84rem system-ui;min-height:42px;cursor:pointer;padding:5px 11px}
+    .examples button:hover{background:var(--highlight)}
+    summary{cursor:pointer;font-weight:700;min-height:44px;padding:9px 0;color:var(--accent);font-size:.91rem}
+    details{border-top:1px dashed var(--form-line);margin-bottom:6px}
+    .results{background:#163f30;color:var(--paper);overflow-wrap:anywhere}
+    .results .result-intro{color:#e2efdc;font-size:.96rem}
+    .offer,.threshold{color:var(--ink)}
+    .best{background:#e1efc6}
+    .threshold{background:transparent;color:#f4f4de;border-top:1px dashed #83ac91;border-radius:0;padding:14px 0 0;margin:18px 0}
+    .threshold strong{font:700 1.45rem/1.2 var(--serif);color:#ffdf94}
+    .guide{display:block;padding:12px 14px;background:#ffe5a4;color:#163f30;border-radius:9px;text-decoration:none;font-size:.94rem}
+    .guide:focus-visible{outline-color:white}
+    .terms{display:block}
+    .results h2:focus{outline:none}
+    @media(max-width:720px){
+      .wrap{width:calc(100% - 22px)}
+      .intro{margin:14px 2px}
+      h1{font-size:clamp(1.8rem,7.7vw,2.5rem);line-height:1.03}
+      .intro p{font-size:.9rem;line-height:1.35}
+      .results{padding:18px 15px}
+      .examples button{font-size:.78rem;padding:4px 8px}
+      .fields,.rules-grid{gap:6px 9px;margin:8px 0}
+      .fields label,.rules-grid label{font-size:.82rem}
+      .site-header img{width:118px}
+      .jump{font-size:.76rem}
+      .offer{padding:10px}
+      .offers{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .saved{font-size:clamp(1rem,4.5vw,1.35rem)}
+      .offers:has(.saved.large){grid-template-columns:1fr}
+    }
   </style>
 </head>
 <body>
@@ -162,19 +201,20 @@
   <main class="wrap">
     <div class="intro">
       <h1>Discount Break-Even Calculator</h1>
-      <p>At a $100 eligible subtotal, $20 off and 20% off both save $20. Compare your own offers below.</p>
+      <p>Would you take $20 off or 20% off? Try the $18 cap to see why the bigger discount can lose.</p>
     </div>
     <section class="calculator" id="calculator" aria-label="Compare two discounts">
       <form class="savings-form sheet" id="savings-form" aria-labelledby="inputs-heading">
-        <h2 id="inputs-heading">Enter your offers</h2>
+        <h2 id="inputs-heading">Compare two codes</h2>
+        <div class="examples" aria-label="Try an example"><button type="button">$100 tie</button><button type="button">$18 cap</button><button type="button">Minimums</button></div>
         <div class="fields">
           <div class="subtotal-field">
             <label for="subtotal">Eligible subtotal ($)</label>
-            <input id="subtotal" type="number" inputmode="decimal" min="0" max="999999.99" step="0.01" value="100" aria-describedby="subtotal-help" required>
-            <small id="subtotal-help" class="help">Use the items that qualify for both codes.</small>
+            <input id="subtotal" type="number" inputmode="decimal" min="0.01" max="999999.99" step="0.01" value="100" aria-describedby="subtotal-help" required>
+            <small id="subtotal-help" class="help">Use the same eligible items before discounts.</small>
           </div>
           <div>
-            <label for="fixed-discount">Fixed discount ($)</label>
+            <label for="fixed-discount">Flat savings ($)</label>
             <input id="fixed-discount" type="number" inputmode="decimal" min="0.01" max="999999.99" step="0.01" value="20" required>
           </div>
           <div>
@@ -182,22 +222,30 @@
             <input id="percent-discount" type="number" inputmode="decimal" min="0.01" max="100" step="0.01" value="20" required>
           </div>
         </div>
-        <button type="submit" class="check-button">Calculate savings</button>
+        <details id="rules"><summary>Discount cap &amp; minimums</summary>
+          <small class="help">Leave blank for no cap or minimum. Minimums apply before the code.</small>
+          <div class="rules-grid">
+            <div class="cap"><label for="cap">Maximum savings on % code ($)</label><input type="number" id="cap" inputmode="decimal" min="0" max="999999.99" step=".01" placeholder="No cap"></div>
+            <div><label for="minA">Flat code min ($)</label><input type="number" id="minA" inputmode="decimal" min="0" max="999999.99" step=".01" placeholder="0"></div>
+            <div><label for="minB">% code min ($)</label><input type="number" id="minB" inputmode="decimal" min="0" max="999999.99" step=".01" placeholder="0"></div>
+          </div>
+        </details>
+        <button type="submit" class="check-button">Compare totals</button>
         <noscript><p class="help">Enable JavaScript to compare your own values. The results show the example above.</p></noscript>
       </form>
       <div class="results sheet" aria-labelledby="results-heading" aria-live="polite" aria-atomic="true">
-        <h2 id="results-heading">Both offers save $20.00</h2>
-        <p class="result-intro" id="result-intro">On a $100.00 eligible subtotal.</p>
-        <div class="offers">
+        <h2 id="results-heading" tabindex="-1">Both offers save $20.00</h2>
+        <p class="result-intro" id="result-intro">Each total is $80.00 before tax and shipping.</p>
+        <div id="detail"><div class="offers">
           <div class="offer">
-            <h3>Fixed savings</h3>
-            <strong class="saved" id="fixed-savings">$20.00</strong>
-            <p id="fixed-subtotal">$80.00 after discount</p>
+            <h3>Flat code total</h3>
+            <strong class="saved" id="fixed-savings">$80.00</strong>
+            <p id="fixed-subtotal">Save $20.00</p>
           </div>
           <div class="offer">
-            <h3>Percentage savings</h3>
-            <strong class="saved" id="percent-savings">$20.00</strong>
-            <p id="percent-subtotal">$80.00 after discount</p>
+            <h3>% code total</h3>
+            <strong class="saved" id="percent-savings">$80.00</strong>
+            <p id="percent-subtotal">Save $20.00</p>
           </div>
         </div>
         <div class="threshold">
@@ -205,14 +253,16 @@
           <strong id="break-even">$100.00</strong>
           <p id="threshold-note">Below this subtotal, the fixed coupon saves more before rounding. Above it, the percentage coupon saves more.</p>
         </div>
+        </div>
+        <a class="guide" href="https://coupinify.com/blog/20-dollars-off-vs-20-percent-off">Read the $20 vs. 20% guide <span aria-hidden="true">↗</span></a>
       </div>
     </section>
     <section class="terms" aria-labelledby="terms-heading">
       <div>
         <h2 id="terms-heading">Check the offer terms</h2>
-        <p>This comparison uses one code at a time and the same eligible items. Minimum spend, discount caps, tax, and shipping can change the checkout result.</p>
+        <p>On a $160 cart, 20% normally saves $32. An $18 cap brings the total to $142, so the $20 code wins at $140. Compare one code at a time. These totals exclude tax and shipping. Check the final delivery fee if a discount takes you below a free shipping threshold.</p>
       </div>
-      <a class="guide" href="https://coupinify.com/blog/20-dollars-off-vs-20-percent-off">Read the $20 vs. 20% guide <span aria-hidden="true">↗</span></a>
+      
     </section>
   </main>
 </body>
